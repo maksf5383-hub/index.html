@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>ЭО-1/26-А: присутствующие и дежурные</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1f2328;--mut:#6b7280;--br:#d9d6cd;--ac:#2f6fed;--acx:#fff;--duty:#f59e0b;--ok:#16a34a;--g1:#e6efff;--g2:#fdeee4;--b1:#7aa7ff;--b2:#ffa9c4;--b3:#7fe0bf;--bo:.55}
+@media (prefers-color-scheme:dark){:root{--bg:#16181c;--card:#20242a;--tx:#eceef1;--mut:#9aa3af;--br:#3a404a;--ac:#5b8dff;--acx:#0b1020;--duty:#fbbf24;--ok:#4ade80;--g1:#0e1124;--g2:#1b0f2e;--b1:#3b5bdb;--b2:#a23b8f;--b3:#0e8f7a;--bo:.45}}
+:root[data-theme="dark"]{--bg:#16181c;--card:#20242a;--tx:#eceef1;--mut:#9aa3af;--br:#3a404a;--ac:#5b8dff;--acx:#0b1020;--duty:#fbbf24;--ok:#4ade80;--g1:#0e1124;--g2:#1b0f2e;--b1:#3b5bdb;--b2:#a23b8f;--b3:#0e8f7a;--bo:.45}
+:root[data-theme="light"]{--bg:#f6f5f1;--card:#fff;--tx:#1f2328;--mut:#6b7280;--br:#d9d6cd;--ac:#2f6fed;--acx:#fff;--duty:#f59e0b;--ok:#16a34a;--g1:#e6efff;--g2:#fdeee4;--b1:#7aa7ff;--b2:#ffa9c4;--b3:#7fe0bf;--bo:.55}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 12px}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(135deg,var(--g1),var(--g2))}
+.bg i{position:absolute;border-radius:50%;filter:blur(55px);opacity:var(--bo);animation:fl 16s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:70vmax;height:70vmax;background:var(--b1);left:-25vmax;top:-20vmax}
+.bg i:nth-child(2){width:60vmax;height:60vmax;background:var(--b2);right:-25vmax;top:25vh;animation-duration:20s;animation-delay:-6s}
+.bg i:nth-child(3){width:55vmax;height:55vmax;background:var(--b3);left:5vmax;bottom:-25vmax;animation-duration:23s;animation-delay:-11s}
+.bg::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(127,127,127,.22) 1px,transparent 1.5px);background-size:22px 22px}
+@keyframes fl{to{transform:translate(9vmax,7vmax) scale(1.18)}}
+@media (prefers-reduced-motion:reduce){.bg i{animation:none}}
+.card{background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--br);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=text],input[type=number]{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--br);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+input[type=number]{flex:none;width:64px;text-align:center}
+button{font:inherit;border:1px solid var(--br);background:var(--card);color:var(--tx);padding:10px 14px;border-radius:10px;cursor:pointer}
+button.p{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+.stat{color:var(--mut);font-size:14px;margin:0 0 8px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid var(--br)}
+li:first-child{border-top:0}
+li.duty{background:rgba(245,158,11,.16);border-radius:10px}
+.num{width:22px;color:var(--mut);font-size:13px;text-align:right;flex:none}
+.chk{width:26px;height:26px;border-radius:8px;border:2px solid var(--br);display:grid;place-items:center;flex:none;background:none;padding:0;color:#fff}
+.chk.on{background:var(--ok);border-color:var(--ok)}
+.name{flex:1;font-weight:500;overflow-wrap:anywhere}
+.name.off{color:var(--mut);text-decoration:line-through}
+.cnt{color:var(--mut);font-size:13px}
+.star{background:none;border:0;font-size:22px;padding:4px 6px;line-height:1;color:var(--br)}
+.star.on{color:var(--duty)}
+.del{background:none;border:0;color:var(--mut);padding:4px 8px;font-size:18px}
+.res{font-size:18px;font-weight:600}
+textarea{width:100%;min-height:80px;padding:10px;border:1px solid var(--br);border-radius:10px;background:var(--bg);color:var(--tx);font:13px/1.3 ui-monospace,Menlo,Consolas,monospace;margin-top:8px}
+.warn{background:rgba(220,38,38,.12);border:1px solid #dc2626;border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px;display:none}
+.hl{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--br);font-size:15px}
+.hl:first-child{border-top:0}
+.hl .d{color:var(--mut);font-size:13px;width:92px;flex:none}
+.hl .w{flex:1;overflow-wrap:anywhere}
+.empty{color:var(--mut);text-align:center;padding:16px 0;justify-content:center}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div>
+<main>
+<h1>ЭО-1/26-А</h1>
+<div class="warn" id="warn">Браузер не даёт сохранять данные, поэтому после закрытия всё пропадёт. Сохраните файл на телефон и откройте его в Chrome или Safari (не из просмотра в мессенджере) либо пользуйтесь кнопкой «Сохранить копию» внизу.</div>
+
+<div class="card">
+  <button class="p" id="sched" style="width:100%">📅 Расписание занятий</button>
+  <p class="stat" style="margin:8px 0 0">Откроется сайт техникума: выберите дату и группу ЭО-1/26-А.</p>
+</div>
+
+<div class="card">
+  <p class="stat" id="stat"></p>
+  <div class="row">
+    <button id="all">Отметить всех</button>
+    <button id="none">Снять отметки</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="row">
+    <span>Дежурных:</span>
+    <input type="number" id="n" min="1" value="2">
+    <button class="p" id="pick">Выбрать дежурных</button>
+  </div>
+  <p class="stat" style="margin-top:10px">Дежурные идут снизу вверх по списку (с Чернявского и Федоренко). Отсутствующие пропускаются. Звёздочкой можно назначить вручную.</p>
+  <div class="res" id="res"></div>
+  <div class="row" style="margin-top:8px"><button id="done">Засчитать дежурство</button></div>
+</div>
+
+<div class="card"><ul id="list"></ul></div>
+
+<div class="card">
+  <p class="stat">История дежурств</p>
+  <div id="hist"></div>
+</div>
+
+<div class="card">
+  <p class="stat">Резервная копия: скопируйте код и сохраните, например, в «Избранное» в Telegram. На другом устройстве вставьте его и нажмите «Загрузить».</p>
+  <div class="row">
+    <button id="exp">Сохранить копию</button>
+    <button id="imp">Загрузить копию</button>
+  </div>
+  <textarea id="bk" placeholder="Здесь появится код копии. Для загрузки вставьте код сюда." spellcheck="false"></textarea>
+</div>
+<div class="row">
+  <button id="reset">Сбросить счётчики дежурств</button>
+</div>
+</main>
+
+<script>
+var KEY="duty-eo-1-26-A-v2";
+var DEFAULT=["Баблиц Данил","Барабанов Родион","Васильев Денис","Венцкевич Максим","Галкин Максим","Гудков Алексей","Жигальцев Максим","Иванов Артём","Ковалев Константин","Коноводов Александр","Кохан Леонид","Кулешов Павел","Лышов Данил","Ляликин Михаил","Мушталер Денис","Онищук Евгений","Павловский Павел","Подхолюзин Артём","Попов Егор","Прудников Константин","Пузыня Александр","Рагузин Марк","Сивчиков Фёдор","Соколов Егор","Тимаков Анатолий","Федоренко Максим","Чернявский Лев"];
+function fresh(){return {n:2,people:DEFAULT.map(function(s,i){return {id:"d"+i,name:s,here:true,duty:false,count:0}})}}
+var S=fresh();var storeOK=true;var cloudOK=true,prevN=0,cs=null,tg=window.Telegram&&window.Telegram.WebApp;
+if(tg&&tg.initData&&tg.CloudStorage&&tg.isVersionAtLeast&&tg.isVersionAtLeast("6.9")){cs=tg.CloudStorage;try{tg.ready();tg.expand()}catch(e){}if(tg.colorScheme)document.documentElement.setAttribute("data-theme",tg.colorScheme)}
+function localLoad(){try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&Array.isArray(p.people))return p}localStorage.setItem(KEY+"-t","1")}catch(e){storeOK=false}return null}
+var $=function(i){return document.getElementById(i)};
+var st=null;
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!cs){storeOK=false;$("warn").style.display="block"}}
+  if(cs&&cloudOK){clearTimeout(st);st=setTimeout(cloudSave,300)}
+}
+function cloudSave(){
+  var s=JSON.stringify(S),parts=[],i,j=0;
+  for(i=0;i<s.length;i+=3000)parts.push(s.slice(i,i+3000));
+  (function next(){
+    if(j<parts.length){cs.setItem("d"+j,parts[j],function(){j++;next()});return}
+    cs.setItem("n",String(parts.length),function(){
+      if(prevN>parts.length){var ks=[];for(var k=parts.length;k<prevN;k++)ks.push("d"+k);cs.removeItems(ks,function(){})}
+      prevN=parts.length;
+    });
+  })();
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function fmt(ts){var d=new Date(ts);return d.toLocaleDateString("ru-RU",{weekday:"short",day:"numeric",month:"long"})}
+function renderHist(){
+  var h=$("hist");h.innerHTML="";
+  if(!S.history.length){h.innerHTML='<div class="stat">Пока пусто</div>';return}
+  S.history.slice().reverse().forEach(function(e){
+    var r=document.createElement("div");r.className="hl";
+    var d=document.createElement("span");d.className="d";d.textContent=fmt(e.ts);
+    var w=document.createElement("span");w.className="w";w.textContent=e.names.join(", ");
+    var x=document.createElement("button");x.className="del";x.textContent="✕";x.title="Отменить запись";
+    x.onclick=function(){
+      e.names.forEach(function(n){S.people.forEach(function(p){if(p.name===n)p.count=Math.max(0,(p.count||0)-1)})});
+      S.history=S.history.filter(function(y){return y!==e});save();render();
+    };
+    r.appendChild(d);r.appendChild(w);r.appendChild(x);h.appendChild(r);
+  });
+}
+function render(){
+  if(!storeOK&&!cs)$("warn").style.display="block";
+  renderHist();
+  var pres=S.people.filter(function(x){return x.here}).length;
+  var d=S.people.filter(function(x){return x.duty&&x.here}).length;
+  $("stat").textContent="Пришли: "+pres+" из "+S.people.length+(d?" · дежурных: "+d:"");
+  $("n").value=S.n;
+  var ul=$("list");ul.innerHTML="";
+  if(!S.people.length){ul.innerHTML='<li class="empty">Список пуст</li>';return}
+  S.people.forEach(function(x,i){
+    var li=document.createElement("li");if(x.duty&&x.here)li.className="duty";
+    var num=document.createElement("span");num.className="num";num.textContent=(i+1)+".";
+    var c=document.createElement("button");c.className="chk"+(x.here?" on":"");c.textContent=x.here?"✓":"";c.title="Присутствует";
+    c.onclick=function(){x.here=!x.here;if(!x.here)x.duty=false;save();render()};
+    var nm=document.createElement("span");nm.className="name"+(x.here?"":" off");nm.textContent=x.name;
+    var ct=document.createElement("span");ct.className="cnt";ct.textContent=x.count?x.count+"×":"";
+    var st=document.createElement("button");st.className="star"+(x.duty?" on":"");st.textContent="★";st.title="Дежурный";
+    st.onclick=function(){if(!x.here)x.here=true;x.duty=!x.duty;save();render()};
+    li.appendChild(num);li.appendChild(c);li.appendChild(nm);li.appendChild(ct);li.appendChild(st);ul.appendChild(li);
+  });
+  var names=S.people.filter(function(x){return x.duty&&x.here}).map(function(x){return x.name});
+  $("res").textContent=names.length?"Дежурные: "+names.join(", "):"";
+  $("done").style.display=names.length?"":"none";
+}
+$("all").onclick=function(){S.people.forEach(function(x){x.here=true});save();render()};
+$("none").onclick=function(){S.people.forEach(function(x){x.here=false;x.duty=false});save();render()};
+$("n").onchange=function(){S.n=Math.max(1,parseInt(this.value)||1);save()};
+$("pick").onclick=function(){
+  S.n=Math.max(1,parseInt($("n").value)||1);
+  S.people.forEach(function(x){x.duty=false});
+  var pool=[];
+  S.people.forEach(function(x,i){if(x.here)pool.push({x:x,i:i})});
+  // реже дежурившие — первыми; при равенстве — снизу вверх по списку
+  pool.sort(function(a,b){return ((a.x.count||0)-(b.x.count||0))||(b.i-a.i)});
+  pool.slice(0,S.n).forEach(function(o){o.x.duty=true});
+  save();render();
+};
+$("done").onclick=function(){
+  var names=[];
+  S.people.forEach(function(x){if(x.duty&&x.here){x.count=(x.count||0)+1;x.duty=false;names.push(x.name)}});
+  if(names.length)S.history.push({ts:Date.now(),names:names});
+  save();render();
+};
+$("exp").onclick=function(){
+  var t=$("bk");t.value=JSON.stringify(S);t.focus();t.select();
+  try{if(navigator.clipboard)navigator.clipboard.writeText(t.value)}catch(e){}
+};
+$("imp").onclick=function(){
+  try{
+    var p=JSON.parse($("bk").value.trim());
+    if(!p||!Array.isArray(p.people))throw 0;
+    p.history=Array.isArray(p.history)?p.history:[];S=p;save();render();$("bk").value="";
+  }catch(e){alert("Не удалось прочитать код копии")}
+};
+function confirmBtn(id,label,fn){
+  var b=$(id);
+  b.onclick=function(){
+    if(b.dataset.s){delete b.dataset.s;b.textContent=label;fn()}
+    else{b.dataset.s=1;b.textContent="Нажмите ещё раз";setTimeout(function(){delete b.dataset.s;b.textContent=label},3000)}
+  };
+}
+confirmBtn("reset","Сбросить счётчики дежурств",function(){S.people.forEach(function(x){x.count=0;x.duty=false});S.history=[];save();render()});
+$("sched").onclick=function(){var u="https://guspoliteh.ru/studentu/raspisanie-zanyatiy/";if(tg&&tg.openLink){try{tg.openLink(u);return}catch(e){}}window.open(u,"_blank")};
+var loaded=false;
+function finish(p,ok){
+  if(loaded)return;loaded=true;
+  if(ok===false)cloudOK=false;
+  if(!p)p=localLoad();
+  if(p)S=p;
+  S.history=S.history||[];
+  render();
+}
+if(cs){
+  setTimeout(function(){finish(null,false)},4000);
+  cs.getItem("n",function(err,v){
+    if(err)return finish(null,false);
+    var n=parseInt(v);
+    if(!n)return finish(null);
+    prevN=n;
+    var keys=[];for(var i=0;i<n;i++)keys.push("d"+i);
+    cs.getItems(keys,function(err2,res){
+      if(err2)return finish(null,false);
+      try{var p=JSON.parse(keys.map(function(k){return res[k]||""}).join(""));if(p&&Array.isArray(p.people))return finish(p)}catch(e){}
+      finish(null,false);
+    });
+  });
+}else finish(null);
+</script>
+</body>
+</html>
